@@ -11,4 +11,6 @@ export const publicRoutes = [
   '/verify-mfa',
   '/sso/:provider/callback',
   '/oidc',
+  '/vibe/:projectId',
+  '/vibe/:projectId/:pageSlug',
 ];
