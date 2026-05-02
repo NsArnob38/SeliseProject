@@ -301,14 +301,26 @@ export const saveProject = async (state: VibeWebsiteState, itemId?: string) => {
 
 export const fetchPublishedProject = async (projectId: string) => {
   try {
-    const response = await queryProjects(GET_PUBLIC_VIBE_PROJECT_QUERIES, {
-      filter: JSON.stringify({ ProjectId: projectId, IsPublished: true, IsDeleted: false }),
-      sort: '{}',
-      pageNo: 1,
-      pageSize: 1,
-    });
+    const filters = [
+      { ProjectId: projectId, IsPublished: true, IsDeleted: false },
+      { ProjectId: projectId, IsPublished: true },
+    ];
 
-    return parseProject(response.projects?.items?.[0]) || getLocalProjectById(projectId);
+    for (const filter of filters) {
+      const response = await queryProjects(GET_PUBLIC_VIBE_PROJECT_QUERIES, {
+        filter: JSON.stringify(filter),
+        sort: '{}',
+        pageNo: 1,
+        pageSize: 1,
+      });
+
+      const published = parseProject(response.projects?.items?.[0]) || getLocalProjectById(projectId);
+      if (published?.published) {
+        return published;
+      }
+    }
+
+    return null;
   } catch {
     const localState = getLocalProjectById(projectId);
     return localState?.published ? localState : null;
